@@ -1,0 +1,25 @@
+{
+  "name": "LabStock — Inventario de Laboratorio",
+  "short_name": "LabStock",
+  "description": "Inventario digital para laboratorio: códigos de barras, fotos y control de stock.",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0E1414",
+  "theme_color": "#0E1414",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1" />
+  <meta name="theme-color" content="#0E1414" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="LabStock" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="description" content="LabStock — Inventario digital para laboratorio. Escaneo de códigos de barras, fotos de envases y control de stock." />
+
+  <title>LabStock · Inventario de Laboratorio</title>
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon-192.png" type="image/png" sizes="192x192" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+
+  <!-- Fuentes -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; height: 100%;
+      background: #0E1414;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      overscroll-behavior-y: none;
+    }
+    #root { min-height: 100%; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid #6FCF97;
+      outline-offset: 1px;
+    }
+    button { -webkit-tap-highlight-color: transparent; }
+    /* Permitir scroll suave en iOS */
+    body { -webkit-overflow-scrolling: touch; }
+
+    /* Pantalla de carga inicial */
+    .initial-loader {
+      position: fixed;
+      inset: 0;
+      background: #0E1414;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      z-index: 9999;
+    }
+    .initial-loader.hidden { display: none; }
+    .loader-logo {
+      width: 56px; height: 56px;
+      background: #6FCF97;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+    .loader-text {
+      color: #8A908F;
+      font-size: 13px;
+      font-family: 'JetBrains Mono', monospace;
+      letter-spacing: 0.05em;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.6; transform: scale(0.95); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Pantalla de carga -->
+  <div id="loader" class="initial-loader">
+    <div class="loader-logo">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#0E1414" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10 2v7.31"/><path d="M14 9.3V1.99"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/><path d="M5.58 16.5h12.85"/>
+      </svg>
+    </div>
+    <div class="loader-text">CARGANDO LABSTOCK...</div>
+  </div>
+
+  <div id="root"></div>
+
+  <!-- React y ReactDOM -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <!-- Lucide UMD (provee window.lucide.icons) -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <!-- Babel para compilar JSX en el navegador -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <!-- Nuestro wrapper de iconos -->
+  <script src="./icon-wrapper.js"></script>
+
+  <!-- La app (compilada en runtime por Babel) -->
+  <script type="text/babel" data-presets="react" src="./app.js"></script>
+
+  <!-- Quitar loader cuando la app monte -->
+  <script>
+    // El root tendrá contenido cuando React monte. Verificamos periódicamente.
+    const checkApp = setInterval(() => {
+      const root = document.getElementById('root');
+      if (root && root.children.length > 0) {
+        document.getElementById('loader').classList.add('hidden');
+        clearInterval(checkApp);
+      }
+    }, 100);
+    // Timeout de seguridad: a los 15s ocultar igual
+    setTimeout(() => document.getElementById('loader').classList.add('hidden'), 15000);
+
+    // Registrar service worker (PWA)
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(err => console.log('SW registration failed:', err));
+      });
+    }
+  </script>
+</body>
+</html>
